@@ -1,0 +1,21 @@
+<svg width="280" height="120" viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Variable box -->
+  <rect x="50" y="15" width="120" height="56" fill="white" stroke="#6c8ebf" stroke-width="2"/>
+
+  <!-- Value "10" inside box -->
+  <text x="110" y="43" text-anchor="middle" dominant-baseline="middle"
+        font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#333">10</text>
+
+  <!-- "← 値" annotation -->
+  <text x="180" y="43" dominant-baseline="middle"
+        font-family="Arial, sans-serif" font-size="12" fill="#555">← 値</text>
+
+  <!-- Variable name "x" below box -->
+  <text x="110" y="93" text-anchor="middle"
+        font-family="Arial, sans-serif" font-size="16" fill="#333">x</text>
+
+  <!-- "← 変数名" annotation -->
+  <text x="128" y="93" dominant-baseline="middle"
+        font-family="Arial, sans-serif" font-size="12" fill="#555">← 変数名（箱の名前）</text>
+</svg>
