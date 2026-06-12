@@ -1,0 +1,106 @@
+<mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="2" value="開始" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+      <mxGeometry x="440" y="40" width="120" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="3" value="N を入力する" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=10;" vertex="1" parent="1">
+      <mxGeometry x="420" y="130" width="160" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="4" value="pos_sum = 0, neg_sum = 0, i = 1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="390" y="220" width="220" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="5" value="i ≤ N か？" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="430" y="310" width="140" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="6" value="x を入力する" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=10;" vertex="1" parent="1">
+      <mxGeometry x="420" y="430" width="160" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="7" value="x &gt; 0 か？" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="430" y="520" width="140" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="8" value="pos_sum = pos_sum + x" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="420" y="650" width="160" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="9" value="x &lt; 0 か？" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="630" y="520" width="140" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="10" value="neg_sum = neg_sum + x" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="630" y="650" width="160" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="11" value="i = i + 1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="420" y="760" width="160" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="12" value="pos_sum と neg_sum を出力する" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=10;" vertex="1" parent="1">
+      <mxGeometry x="830" y="310" width="200" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="13" value="終了" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+      <mxGeometry x="870" y="400" width="120" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="14" edge="1" source="2" target="3" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="15" edge="1" source="3" target="4" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="16" edge="1" source="4" target="5" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="17" value="Yes" edge="1" source="5" target="6" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="18" value="No" edge="1" source="5" target="12" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="19" edge="1" source="12" target="13" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="20" edge="1" source="6" target="7" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="21" value="Yes" edge="1" source="7" target="8" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="22" value="No" edge="1" source="7" target="9" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="23" value="Yes" edge="1" source="9" target="10" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="24" edge="1" source="8" target="11" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="500" y="690" />
+          <mxPoint x="500" y="780" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="25" edge="1" source="10" target="11" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="710" y="690" />
+          <mxPoint x="710" y="780" />
+          <mxPoint x="580" y="780" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="26" value="No" edge="1" source="9" target="11" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="820" y="555" />
+          <mxPoint x="820" y="780" />
+          <mxPoint x="580" y="780" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="27" edge="1" source="11" target="5" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="360" y="780" />
+          <mxPoint x="360" y="345" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>
