@@ -1,0 +1,11 @@
+{
+  "name": "tokkun-flowchart",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "hediet.vscode-drawio"
+      ]
+    }
+  }
+}
