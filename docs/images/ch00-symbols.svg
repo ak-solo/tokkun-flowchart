@@ -1,0 +1,36 @@
+<svg width="700" height="105" viewBox="0 0 700 105" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+
+  <!-- Terminal（端子） -->
+  <rect x="10" y="10" width="120" height="44" rx="22" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="70" y="32" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">開始 / 終了</text>
+  <text x="70" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#333">端子</text>
+  <text x="70" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#666">開始・終了を表す</text>
+
+  <!-- Process（処理） -->
+  <rect x="150" y="10" width="120" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="210" y="32" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">a = b + c</text>
+  <text x="210" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#333">処理</text>
+  <text x="210" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#666">演算や代入の処理</text>
+
+  <!-- Decision（判断） -->
+  <polygon points="350,10 420,32 350,54 280,32" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+  <text x="350" y="32" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="11" fill="#333">x &gt; 0 か？</text>
+  <text x="350" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#333">判断</text>
+  <text x="350" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#666">条件による分岐</text>
+
+  <!-- IO（入出力） -->
+  <polygon points="440,10 550,10 540,54 430,54" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+  <text x="490" y="32" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">x を入力</text>
+  <text x="490" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#333">入出力</text>
+  <text x="490" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#666">データの入力・出力</text>
+
+  <!-- Arrow（フロー線） -->
+  <line x1="630" y1="10" x2="630" y2="50" stroke="#333" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="630" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#333">フロー線</text>
+  <text x="630" y="87" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#666">処理の順序・方向</text>
+</svg>
