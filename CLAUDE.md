@@ -149,24 +149,6 @@ tokkun-flowchart/
 
 ---
 
-## ブランチ構成
-
-| ブランチ | 用途 |
-|---|---|
-| `main` | exercises のみ（テンプレートまたは白紙）。answers/ は含まない |
-| `answer` | main の内容 ＋ answers/ の解答例フローチャート |
-
-### main の変更を answer に反映する手順
-
-```bash
-git checkout answer
-git merge main --no-edit
-git push origin answer
-git checkout main
-```
-
----
-
 ## Git コミット方針
 
 - コミットは **変更理由（目的）ごとに分割**すること
