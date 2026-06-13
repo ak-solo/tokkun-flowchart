@@ -1,5 +1,6 @@
 {
   "workbench.editorAssociations": {
-    "*.md": "markdown-preview-enhanced"
+    "*.md": "markdown-preview-enhanced",
+    "*.html": "livePreview.previewEditor"
   }
 }
