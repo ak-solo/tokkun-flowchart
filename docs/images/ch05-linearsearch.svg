@@ -1,0 +1,64 @@
+<svg width="480" height="420" viewBox="0 0 480 420" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+
+  <!-- i = 1 を設定する (process) -->
+  <rect x="65" y="20" width="190" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="160" y="42" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">i = 1 を設定する</text>
+
+  <line x1="160" y1="64" x2="160" y2="98" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- i ≤ N か？ (diamond) center(160,130) half-w=80 half-h=30 -->
+  <polygon points="160,100 240,130 160,160 80,130" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+  <text x="160" y="130" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">i ≤ N か？</text>
+
+  <!-- No (right) → 見つからなかった exit -->
+  <line x1="240" y1="130" x2="290" y2="130" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="254" y="123" font-family="Arial, sans-serif" font-size="11" fill="#555">No</text>
+
+  <!-- 「見つからなかった」と出力 (IO, top-right) BBox x=292-468 -->
+  <polygon points="302,108 468,108 458,152 292,152" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+  <text x="380" y="130" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">「見つからなかった」と出力</text>
+
+  <line x1="380" y1="152" x2="380" y2="188" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- 終了A (top-right) -->
+  <rect x="310" y="190" width="140" height="44" rx="22" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="380" y="212" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="13" fill="#333">終了</text>
+
+  <!-- Yes (down) → inner diamond -->
+  <line x1="160" y1="160" x2="160" y2="248" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="173" y="190" font-family="Arial, sans-serif" font-size="11" fill="#555">Yes</text>
+
+  <!-- data[i] = target か？ (diamond) center(160,280) half-w=80 half-h=30 -->
+  <polygon points="160,250 240,280 160,310 80,280" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+  <text x="160" y="280" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="11" fill="#333">data[i] = target か？</text>
+
+  <!-- Yes (right) → 見つかった exit -->
+  <line x1="240" y1="280" x2="288" y2="280" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="251" y="273" font-family="Arial, sans-serif" font-size="11" fill="#555">Yes</text>
+
+  <!-- 「i 番目で見つかった」と出力 (IO, mid-right) BBox x=290-472 -->
+  <polygon points="300,258 472,258 462,302 290,302" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+  <text x="381" y="280" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="11" fill="#333">「i 番目で見つかった」と出力</text>
+
+  <line x1="381" y1="302" x2="381" y2="342" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- 終了B (mid-right) -->
+  <rect x="311" y="344" width="140" height="44" rx="22" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="381" y="366" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="13" fill="#333">終了</text>
+
+  <!-- No (down) -->
+  <line x1="160" y1="310" x2="160" y2="348" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="173" y="333" font-family="Arial, sans-serif" font-size="11" fill="#555">No</text>
+
+  <!-- i = i + 1 にする (process) -->
+  <rect x="65" y="350" width="190" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="160" y="372" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">i = i + 1 にする</text>
+
+  <!-- ループバック: bottom → left → up → diamond left -->
+  <polyline points="160,394 40,394 40,130 78,130" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+</svg>
