@@ -5,7 +5,8 @@
     "vscode": {
       "extensions": [
         "hediet.vscode-drawio",
-        "shd101wyy.markdown-preview-enhanced"
+        "shd101wyy.markdown-preview-enhanced",
+        "ritwickdey.liveserver"
       ]
     }
   }
