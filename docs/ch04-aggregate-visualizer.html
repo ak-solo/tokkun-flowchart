@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>集計処理 ステップ実行ビジュアライザ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f2f2f2; color: #333; padding: 28px 16px; }
+    .container { max-width: 660px; margin: 0 auto; }
+    h1 { font-size: 18px; margin-bottom: 18px; }
+
+    /* Tabs */
+    .tabs { display: flex; }
+    .tab {
+      padding: 8px 18px;
+      border: 1.5px solid #6c8ebf; border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      background: #e0e0e0; cursor: pointer;
+      font-size: 13px; color: #666; margin-right: 2px; user-select: none;
+    }
+    .tab.active { background: #fff; color: #333; font-weight: bold; }
+
+    .card {
+      background: #fff;
+      border: 1.5px solid #6c8ebf;
+      border-radius: 0 8px 8px 8px;
+      padding: 20px;
+    }
+
+    /* Input */
+    .input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .input-row label { font-size: 13px; color: #666; white-space: nowrap; }
+    .input-row input {
+      flex: 1; border: 1px solid #bbb; border-radius: 4px;
+      padding: 5px 8px; font-size: 14px; font-family: monospace;
+    }
+    .input-row input:focus { outline: none; border-color: #6c8ebf; }
+    .go-btn {
+      padding: 5px 14px; background: #6c8ebf; color: #fff;
+      border: none; border-radius: 4px; cursor: pointer; font-size: 13px;
+    }
+    .go-btn:hover { background: #5a7aa8; }
+
+    /* Array */
+    .array-wrap {
+      display: flex; justify-content: center; gap: 8px;
+      flex-wrap: wrap; margin-bottom: 14px;
+      min-height: 80px; align-items: flex-end;
+    }
+    .cw { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .cell {
+      width: 52px; height: 52px;
+      border: 2px solid #6c8ebf; background: #dae8fc;
+      border-radius: 4px; display: flex; align-items: center;
+      justify-content: center; font-size: 20px; font-weight: bold;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .cell.active  { background: #fff2cc; border-color: #d6b656; }
+    .cell.updated { background: #d5e8d4; border-color: #82b366; }
+    .cell.done    { background: #f0f0f0; border-color: #aaa; color: #aaa; }
+    .cidx { font-size: 11px; color: #aaa; }
+
+    /* Variable panel */
+    .var-panel {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: center; margin-bottom: 14px;
+      min-height: 44px; align-items: center;
+    }
+    .var-chip {
+      background: #f0f4ff; border: 1.5px solid #6c8ebf;
+      border-radius: 20px; padding: 4px 16px;
+      font-size: 14px; font-family: monospace; color: #333;
+    }
+    .var-chip.highlight { background: #d5e8d4; border-color: #82b366; font-weight: bold; }
+
+    /* Result banner */
+    .result-banner {
+      text-align: center; padding: 8px 12px; border-radius: 6px;
+      font-size: 14px; font-weight: bold; margin-bottom: 14px;
+      background: #d5e8d4; color: #2d6a2d; border: 1px solid #82b366;
+    }
+    .result-banner.hidden { visibility: hidden; }
+
+    /* Step info */
+    .step-counter { text-align: center; font-size: 12px; color: #aaa; margin-bottom: 6px; }
+    .step-desc {
+      text-align: center; font-size: 14px;
+      background: #fafafa; border: 1px solid #e0e0e0;
+      border-radius: 6px; padding: 10px 16px; min-height: 42px;
+      margin-bottom: 16px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Controls */
+    .controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .btn {
+      padding: 8px 20px; border: 1.5px solid #6c8ebf; border-radius: 6px;
+      background: #fff; color: #6c8ebf; cursor: pointer; font-size: 14px;
+    }
+    .btn:hover:not(:disabled) { background: #dae8fc; }
+    .btn:disabled { opacity: 0.3; cursor: default; }
+    .btn.primary { background: #6c8ebf; color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: #5a7aa8; }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 12px; color: #666; }
+    .li { display: flex; align-items: center; gap: 4px; }
+    .ls { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+    .hint { font-size: 11px; color: #bbb; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>集計処理 ステップ実行ビジュアライザ</h1>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-sum" onclick="switchTab('sum')">合計・平均</div>
+    <div class="tab"        id="tab-max" onclick="switchTab('max')">最大値</div>
+    <div class="tab"        id="tab-min" onclick="switchTab('min')">最小値</div>
+  </div>
+
+  <div class="card">
+    <div class="input-row">
+      <label>数列（カンマ区切り）：</label>
+      <input type="text" id="arrayInput" value="10, 3, 7, 1, 5"
+             onkeydown="if(event.key==='Enter')applyInput()">
+      <button class="go-btn" onclick="applyInput()">実行</button>
+    </div>
+
+    <div class="array-wrap" id="arrayDisplay"></div>
+
+    <div class="var-panel" id="varPanel"></div>
+
+    <div class="result-banner hidden" id="resultBanner">—</div>
+
+    <div class="step-counter" id="stepCounter">ステップ 0 / 0</div>
+    <div class="step-desc"    id="stepDesc">—</div>
+
+    <div class="controls">
+      <button class="btn"         id="btnPrev" onclick="prevStep()" disabled>← 戻る</button>
+      <button class="btn primary" id="btnNext" onclick="nextStep()">進む →</button>
+      <button class="btn"                      onclick="resetSteps()">リセット</button>
+    </div>
+
+    <div class="legend">
+      <div class="li"><span class="ls" style="background:#dae8fc;border-color:#6c8ebf"></span>未処理</div>
+      <div class="li"><span class="ls" style="background:#fff2cc;border-color:#d6b656"></span>処理中（変化なし）</div>
+      <div class="li"><span class="ls" style="background:#d5e8d4;border-color:#82b366"></span>処理中（変数更新）</div>
+      <div class="li"><span class="ls" style="background:#f0f0f0;border-color:#aaa"></span>処理済み</div>
+    </div>
+    <p class="hint">← → キーでもステップ移動できます</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+let currentTab = 'sum';
+let steps = [];
+let stepIdx = 0;
+let currentData = [];
+
+// ── Step generators ───────────────────────────────────────────────────────────
+
+function makeSumSteps(data) {
+  const n = data.length;
+  const out = [];
+  let sum = 0;
+
+  out.push({
+    current: -1, processedUpTo: -1, updated: false, done: false,
+    vars: { i: 1, sum: 0 },
+    description: 'sum = 0 に初期化します'
+  });
+
+  for (let i = 0; i < n; i++) {
+    const x = data[i];
+    const newSum = sum + x;
+    out.push({
+      current: i, processedUpTo: i, updated: true, done: false,
+      vars: { i: i + 1, x, sum: newSum },
+      description: `data[${i+1}](${x}) を読み込む → sum = ${sum} + ${x} = ${newSum}`
+    });
+    sum = newSum;
+  }
+
+  const avg = n > 0 ? (sum / n).toFixed(2) : '—';
+  out.push({
+    current: -1, processedUpTo: n, updated: false, done: true,
+    vars: { N: n, sum, avg },
+    description: `合計: ${sum}　平均: ${sum} ÷ ${n} = ${avg}`,
+    result: `合計 = ${sum}、平均 = ${avg}`
+  });
+
+  return out;
+}
+
+function makeMaxSteps(data) {
+  const n = data.length;
+  if (n === 0) return [];
+  const out = [];
+  let max = data[0];
+
+  out.push({
+    current: 0, processedUpTo: 0, updated: true, done: false,
+    vars: { i: 1, max },
+    description: `data[1](${data[0]}) → 最初の要素なので max = ${data[0]} に初期化`
+  });
+
+  for (let i = 1; i < n; i++) {
+    const x = data[i];
+    const updated = x > max;
+    if (updated) max = x;
+    out.push({
+      current: i, processedUpTo: i, updated, done: false,
+      vars: { i: i + 1, x, max },
+      description: updated
+        ? `data[${i+1}](${x}) > max(${updated ? data[i] : max}) → max を ${x} に更新`
+        : `data[${i+1}](${x}) ≤ max(${max}) → max はそのまま`
+    });
+  }
+
+  out.push({
+    current: -1, processedUpTo: n, updated: false, done: true,
+    vars: { max },
+    description: `すべての要素を確認しました`,
+    result: `最大値 = ${max}`
+  });
+
+  return out;
+}
+
+function makeMinSteps(data) {
+  const n = data.length;
+  if (n === 0) return [];
+  const out = [];
+  let min = data[0];
+
+  out.push({
+    current: 0, processedUpTo: 0, updated: true, done: false,
+    vars: { i: 1, min },
+    description: `data[1](${data[0]}) → 最初の要素なので min = ${data[0]} に初期化`
+  });
+
+  for (let i = 1; i < n; i++) {
+    const x = data[i];
+    const updated = x < min;
+    if (updated) min = x;
+    out.push({
+      current: i, processedUpTo: i, updated, done: false,
+      vars: { i: i + 1, x, min },
+      description: updated
+        ? `data[${i+1}](${x}) < min(${updated ? data[i] : min}) → min を ${x} に更新`
+        : `data[${i+1}](${x}) ≥ min(${min}) → min はそのまま`
+    });
+  }
+
+  out.push({
+    current: -1, processedUpTo: n, updated: false, done: true,
+    vars: { min },
+    description: `すべての要素を確認しました`,
+    result: `最小値 = ${min}`
+  });
+
+  return out;
+}
+
+// ── Rendering ─────────────────────────────────────────────────────────────────
+
+function render() {
+  const s = steps[stepIdx];
+
+  // Array cells
+  const display = document.getElementById('arrayDisplay');
+  display.innerHTML = '';
+  currentData.forEach((val, idx) => {
+    const cw   = document.createElement('div'); cw.className = 'cw';
+    const cell = document.createElement('div');
+    const lbl  = document.createElement('div'); lbl.className = 'cidx';
+    lbl.textContent = `[${idx + 1}]`;
+
+    let cls = 'cell';
+    if (s.done || idx < s.current) {
+      cls += ' done';
+    } else if (idx === s.current) {
+      cls += s.updated ? ' updated' : ' active';
+    }
+
+    cell.className = cls;
+    cell.textContent = val;
+    cw.append(cell, lbl);
+    display.appendChild(cw);
+  });
+
+  // Variable panel
+  const panel = document.getElementById('varPanel');
+  panel.innerHTML = '';
+  const highlightKeys = new Set(['sum', 'max', 'min', 'avg']);
+  Object.entries(s.vars).forEach(([k, v]) => {
+    const chip = document.createElement('div');
+    chip.className = 'var-chip' + (s.updated && highlightKeys.has(k) ? ' highlight' : '');
+    chip.textContent = `${k} = ${v}`;
+    panel.appendChild(chip);
+  });
+
+  // Result banner
+  const banner = document.getElementById('resultBanner');
+  if (s.done && s.result) {
+    banner.classList.remove('hidden');
+    banner.textContent = `✓  ${s.result}`;
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  document.getElementById('stepCounter').textContent =
+    `ステップ ${stepIdx} / ${steps.length - 1}`;
+  document.getElementById('stepDesc').textContent = s.description;
+  document.getElementById('btnPrev').disabled = stepIdx === 0;
+  document.getElementById('btnNext').disabled = stepIdx === steps.length - 1;
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+
+function nextStep()  { if (stepIdx < steps.length - 1) { stepIdx++; render(); } }
+function prevStep()  { if (stepIdx > 0)                 { stepIdx--; render(); } }
+function resetSteps(){ stepIdx = 0; render(); }
+function applyInput(){ init(); }
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['sum', 'max', 'min'].forEach(t =>
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab)
+  );
+  init();
+}
+
+function parseArray() {
+  const nums = document.getElementById('arrayInput').value
+    .split(/[,\s]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+  return nums.length >= 1 ? nums.slice(0, 10) : [10, 3, 7, 1, 5];
+}
+
+function init() {
+  currentData = parseArray();
+  steps = currentTab === 'sum' ? makeSumSteps(currentData)
+        : currentTab === 'max' ? makeMaxSteps(currentData)
+        :                        makeMinSteps(currentData);
+  stepIdx = 0;
+  render();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName !== 'INPUT') {
+    if (e.key === 'ArrowRight') nextStep();
+    if (e.key === 'ArrowLeft')  prevStep();
+  }
+});
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>線形探索 ステップ実行ビジュアライザ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f2f2f2; color: #333; padding: 28px 16px; }
+    .container { max-width: 660px; margin: 0 auto; }
+    h1 { font-size: 18px; margin-bottom: 18px; }
+
+    .card {
+      background: #fff;
+      border: 1.5px solid #6c8ebf;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    /* Input */
+    .input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .input-row label { font-size: 13px; color: #666; white-space: nowrap; min-width: 130px; }
+    .input-row input {
+      flex: 1; border: 1px solid #bbb; border-radius: 4px;
+      padding: 5px 8px; font-size: 14px; font-family: monospace;
+    }
+    .input-row input:focus { outline: none; border-color: #6c8ebf; }
+    .go-btn {
+      padding: 5px 14px; background: #6c8ebf; color: #fff;
+      border: none; border-radius: 4px; cursor: pointer; font-size: 13px;
+    }
+    .go-btn:hover { background: #5a7aa8; }
+
+    /* Target chip */
+    .target-display { text-align: center; font-size: 13px; color: #555; margin: 14px 0; }
+    .target-chip {
+      display: inline-block;
+      background: #e1d5e7; border: 1.5px solid #9673a6;
+      border-radius: 14px; padding: 2px 14px;
+      font-size: 15px; font-weight: bold; color: #333; margin-left: 6px;
+    }
+
+    /* Array */
+    .array-wrap {
+      display: flex; justify-content: center; gap: 8px;
+      flex-wrap: wrap; margin-bottom: 14px;
+      min-height: 80px; align-items: flex-end;
+    }
+    .cw { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .cell {
+      width: 52px; height: 52px;
+      border: 2px solid #6c8ebf; background: #dae8fc;
+      border-radius: 4px; display: flex; align-items: center;
+      justify-content: center; font-size: 20px; font-weight: bold;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .cell.comparing { background: #fff2cc; border-color: #d6b656; }
+    .cell.found     { background: #d5e8d4; border-color: #82b366; }
+    .cell.scanned   { background: #f0f0f0; border-color: #aaa; color: #aaa; }
+    .cidx { font-size: 11px; color: #aaa; }
+
+    /* Result banner */
+    .result-banner {
+      text-align: center; padding: 8px 12px; border-radius: 6px;
+      font-size: 14px; font-weight: bold; margin-bottom: 14px;
+    }
+    .result-banner.found-res    { background: #d5e8d4; color: #2d6a2d; border: 1px solid #82b366; }
+    .result-banner.notfound-res { background: #f8cecc; color: #7a3030; border: 1px solid #b85450; }
+    .result-banner.hidden { visibility: hidden; }
+
+    /* Step info */
+    .step-counter { text-align: center; font-size: 12px; color: #aaa; margin-bottom: 6px; }
+    .step-desc {
+      text-align: center; font-size: 14px;
+      background: #fafafa; border: 1px solid #e0e0e0;
+      border-radius: 6px; padding: 10px 16px; min-height: 42px;
+      margin-bottom: 16px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Controls */
+    .controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .btn {
+      padding: 8px 20px; border: 1.5px solid #6c8ebf; border-radius: 6px;
+      background: #fff; color: #6c8ebf; cursor: pointer; font-size: 14px;
+    }
+    .btn:hover:not(:disabled) { background: #dae8fc; }
+    .btn:disabled { opacity: 0.3; cursor: default; }
+    .btn.primary { background: #6c8ebf; color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: #5a7aa8; }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 12px; color: #666; }
+    .li { display: flex; align-items: center; gap: 4px; }
+    .ls { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+    .hint { font-size: 11px; color: #bbb; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>線形探索 ステップ実行ビジュアライザ</h1>
+
+  <div class="card">
+    <div class="input-row">
+      <label>配列（カンマ区切り）：</label>
+      <input type="text" id="arrayInput" value="5, 12, 3, 8, 7"
+             onkeydown="if(event.key==='Enter')applyInput()">
+    </div>
+    <div class="input-row">
+      <label>探す値（target）：</label>
+      <input type="text" id="targetInput" value="8"
+             onkeydown="if(event.key==='Enter')applyInput()">
+      <button class="go-btn" onclick="applyInput()">実行</button>
+    </div>
+
+    <div class="target-display">
+      探す値：<span class="target-chip" id="targetDisplay">8</span>
+    </div>
+
+    <div class="array-wrap" id="arrayDisplay"></div>
+
+    <div class="result-banner hidden" id="resultBanner">—</div>
+
+    <div class="step-counter" id="stepCounter">ステップ 0 / 0</div>
+    <div class="step-desc"    id="stepDesc">—</div>
+
+    <div class="controls">
+      <button class="btn"         id="btnPrev" onclick="prevStep()" disabled>← 戻る</button>
+      <button class="btn primary" id="btnNext" onclick="nextStep()">進む →</button>
+      <button class="btn"                      onclick="resetSteps()">リセット</button>
+    </div>
+
+    <div class="legend">
+      <div class="li"><span class="ls" style="background:#dae8fc;border-color:#6c8ebf"></span>未確認</div>
+      <div class="li"><span class="ls" style="background:#fff2cc;border-color:#d6b656"></span>比較中</div>
+      <div class="li"><span class="ls" style="background:#d5e8d4;border-color:#82b366"></span>見つかった</div>
+      <div class="li"><span class="ls" style="background:#f0f0f0;border-color:#aaa"></span>確認済み</div>
+    </div>
+    <p class="hint">← → キーでもステップ移動できます</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+let steps = [];
+let stepIdx = 0;
+let currentData = [];
+let currentTarget = 0;
+
+// ── Step generator ────────────────────────────────────────────────────────────
+
+function makeSearchSteps(data, target) {
+  const n = data.length;
+  const out = [];
+
+  out.push({
+    comparing: -1, foundAt: -1, scannedCount: 0, done: false,
+    description: `配列 [${data.join(', ')}] から ${target} を先頭から順に探します`
+  });
+
+  for (let i = 0; i < n; i++) {
+    if (data[i] === target) {
+      out.push({
+        comparing: i, foundAt: i, scannedCount: i + 1, done: true,
+        description: `data[${i+1}](${data[i]}) = ${target} → 一致！ → ${i+1} 番目で見つかりました`
+      });
+      return out;
+    }
+    out.push({
+      comparing: i, foundAt: -1, scannedCount: i + 1, done: false,
+      description: `data[${i+1}](${data[i]}) ≠ ${target} → 一致しない → 次へ`
+    });
+  }
+
+  out.push({
+    comparing: -1, foundAt: -1, scannedCount: n, done: true,
+    description: `すべての要素を確認しました → ${target} は見つかりませんでした`
+  });
+
+  return out;
+}
+
+// ── Rendering ─────────────────────────────────────────────────────────────────
+
+function render() {
+  const s = steps[stepIdx];
+
+  const display = document.getElementById('arrayDisplay');
+  display.innerHTML = '';
+  currentData.forEach((val, idx) => {
+    const cw   = document.createElement('div'); cw.className = 'cw';
+    const cell = document.createElement('div');
+    const lbl  = document.createElement('div'); lbl.className = 'cidx';
+    lbl.textContent = `[${idx + 1}]`;
+
+    let cls = 'cell';
+    if (s.done) {
+      if (idx === s.foundAt)          cls += ' found';
+      else if (idx < s.scannedCount)  cls += ' scanned';
+    } else {
+      if (idx === s.comparing)        cls += ' comparing';
+      else if (idx < s.comparing)     cls += ' scanned';
+    }
+
+    cell.className = cls;
+    cell.textContent = val;
+    cw.append(cell, lbl);
+    display.appendChild(cw);
+  });
+
+  const banner = document.getElementById('resultBanner');
+  if (s.done) {
+    banner.classList.remove('hidden');
+    if (s.foundAt >= 0) {
+      banner.className = 'result-banner found-res';
+      banner.textContent = `✓  ${currentTarget} は ${s.foundAt + 1} 番目で見つかりました`;
+    } else {
+      banner.className = 'result-banner notfound-res';
+      banner.textContent = `✗  ${currentTarget} は見つかりませんでした`;
+    }
+  } else {
+    banner.className = 'result-banner hidden';
+  }
+
+  document.getElementById('stepCounter').textContent =
+    `ステップ ${stepIdx} / ${steps.length - 1}`;
+  document.getElementById('stepDesc').textContent = s.description;
+  document.getElementById('btnPrev').disabled = stepIdx === 0;
+  document.getElementById('btnNext').disabled = stepIdx === steps.length - 1;
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+
+function nextStep()  { if (stepIdx < steps.length - 1) { stepIdx++; render(); } }
+function prevStep()  { if (stepIdx > 0)                 { stepIdx--; render(); } }
+function resetSteps(){ stepIdx = 0; render(); }
+function applyInput(){ init(); }
+
+function parseArray() {
+  const nums = document.getElementById('arrayInput').value
+    .split(/[,\s]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+  return nums.length >= 1 ? nums.slice(0, 10) : [5, 12, 3, 8, 7];
+}
+function parseTarget() {
+  const t = parseInt(document.getElementById('targetInput').value.trim());
+  return isNaN(t) ? 8 : t;
+}
+
+function init() {
+  currentData   = parseArray();
+  currentTarget = parseTarget();
+  document.getElementById('targetDisplay').textContent = currentTarget;
+  steps   = makeSearchSteps(currentData, currentTarget);
+  stepIdx = 0;
+  render();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName !== 'INPUT') {
+    if (e.key === 'ArrowRight') nextStep();
+    if (e.key === 'ArrowLeft')  prevStep();
+  }
+});
+
+init();
+</script>
+</body>
+</html>
