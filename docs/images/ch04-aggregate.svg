@@ -57,5 +57,5 @@
   <text x="160" y="462" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">i = i + 1 にする</text>
 
   <!-- ループバック: bottom → left → up → diamond left -->
-  <polyline points="160,484 30,484 30,210 78,210" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="160,484 160,496 30,496 30,210 78,210" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arr)"/>
 </svg>
